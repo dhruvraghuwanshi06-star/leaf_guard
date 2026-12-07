@@ -1,0 +1,342 @@
+{% extends "base.html" %}
+{% block title %}Result{% endblock %}
+
+{% block content %}
+<section class="result-section py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-9">
+
+                <!-- ========== LOW CONFIDENCE WARNING ========== -->
+                {% if prediction and not prediction.is_confident %}
+                <div class="alert alert-warning border-warning shadow-sm mb-4" role="alert">
+                    <div class="d-flex align-items-start gap-3">
+                        <i class="bi bi-exclamation-triangle-fill fs-3 text-warning flex-shrink-0" aria-hidden="true"></i>
+                        <div>
+                            <h2 class="h5 alert-heading mb-1">Unsure Result</h2>
+                            <p class="mb-0">
+                                The model is not confident enough about this prediction.
+                                Please retake the photo in good lighting with a single leaf against a plain background.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="row g-4">
+                    <!-- ========== UPLOADED IMAGE ========== -->
+                    <div class="col-md-5">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body p-3 text-center">
+                                <h2 class="h6 fw-semibold mb-3">
+                                    <i class="bi bi-image me-1" aria-hidden="true"></i>Uploaded Image
+                                </h2>
+                                <img src="{{ uploaded_image }}" alt="Uploaded leaf image for analysis"
+                                     class="img-fluid rounded result-leaf-image">
+                                {% if prediction.demo_mode %}
+                                <span class="badge bg-warning text-dark mt-2">
+                                    <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>Demo
+                                </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ========== PREDICTION RESULT ========== -->
+                    <div class="col-md-7">
+                        {% if disease_info and disease_info.is_healthy %}
+                        <!-- HEALTHY PLANT -->
+                        <div class="card border-success shadow-sm h-100">
+                            <div class="card-body p-4 text-center d-flex flex-column justify-content-center">
+                                <div class="mb-3">
+                                    <i class="bi bi-check-circle-fill text-success display-1" aria-hidden="true"></i>
+                                </div>
+                                <h2 class="h3 text-success fw-bold mb-2">Healthy Plant!</h2>
+                                <p class="fs-5 mb-1">
+                                    <strong>{{ prediction.crop }}</strong>
+                                </p>
+                                <p class="text-body-secondary mb-3">
+                                    No disease detected. Your crop appears vibrant and healthy.
+                                </p>
+
+                                <!-- Confidence -->
+                                <div class="mx-auto w-100 mb-3" style="max-width: 320px;">
+                                    <div class="d-flex justify-content-between small mb-1">
+                                        <span>Confidence</span>
+                                        <span class="fw-semibold">{{ "%.1f"|format(prediction.confidence * 100) }}%</span>
+                                    </div>
+                                    <div class="progress" role="progressbar"
+                                         aria-label="Prediction confidence"
+                                         aria-valuenow="{{ (prediction.confidence * 100)|round }}"
+                                         aria-valuemin="0" aria-valuemax="100" style="height: 10px;">
+                                        <div class="progress-bar bg-success"
+                                             style="width: {{ prediction.confidence * 100 }}%"></div>
+                                    </div>
+                                </div>
+
+                                <!-- Top-3 Alternatives -->
+                                {% if prediction.top3 and prediction.top3|length > 1 %}
+                                <div class="text-start bg-light p-3 rounded mt-2">
+                                    <h3 class="h6 fw-semibold mb-2">Other Class Probabilities:</h3>
+                                    <ul class="list-unstyled small mb-0">
+                                        {% for alt in prediction.top3[1:] %}
+                                        <li class="d-flex justify-content-between align-items-center py-1 border-bottom">
+                                            <span class="text-body-secondary">{{ alt.class_name }}</span>
+                                            <span class="badge bg-secondary-subtle text-secondary border">{{ "%.1f"|format(alt.confidence * 100) }}%</span>
+                                        </li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        {% else %}
+                        <!-- DISEASE DETECTED -->
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body p-4">
+                                <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 mb-3">
+                                    <div>
+                                        <span class="badge bg-primary-subtle text-primary mb-1">{{ prediction.crop }}</span>
+                                        {% if disease_info and disease_info.severity %}
+                                        <span class="badge
+                                            {% if disease_info.severity == 'High' %}bg-danger
+                                            {% elif disease_info.severity == 'Medium' %}bg-warning text-dark
+                                            {% else %}bg-info text-dark{% endif %}">
+                                            {{ disease_info.severity }} Severity
+                                        </span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+
+                                <h2 class="h4 fw-bold mb-1">
+                                    <i class="bi bi-bug-fill text-danger me-1" aria-hidden="true"></i>
+                                    {{ prediction.disease }}
+                                </h2>
+                                <p class="text-body-secondary small mb-3">{{ prediction.class_name }}</p>
+
+                                <!-- Confidence Bar -->
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between small mb-1">
+                                        <span>Confidence</span>
+                                        <span class="fw-semibold">{{ "%.1f"|format(prediction.confidence * 100) }}%</span>
+                                    </div>
+                                    {% set conf_pct = prediction.confidence * 100 %}
+                                    <div class="progress" role="progressbar"
+                                         aria-label="Prediction confidence"
+                                         aria-valuenow="{{ conf_pct|round }}"
+                                         aria-valuemin="0" aria-valuemax="100" style="height: 10px;">
+                                        <div class="progress-bar
+                                            {% if conf_pct >= 80 %}bg-success
+                                            {% elif conf_pct >= 60 %}bg-warning
+                                            {% else %}bg-danger{% endif %}"
+                                             style="width: {{ conf_pct }}%"></div>
+                                    </div>
+                                </div>
+
+                                <!-- Top-3 Alternatives -->
+                                {% if prediction.top3 and prediction.top3|length > 1 %}
+                                <div class="mb-3">
+                                    <h3 class="h6 fw-semibold mb-2">Other possibilities</h3>
+                                    <ul class="list-unstyled small mb-0">
+                                        {% for alt in prediction.top3[1:] %}
+                                        <li class="d-flex justify-content-between align-items-center py-1 border-bottom">
+                                            <span class="text-body-secondary">{{ alt.class_name }}</span>
+                                            <span class="badge bg-light text-dark border">{{ "%.1f"|format(alt.confidence * 100) }}%</span>
+                                        </li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- ========== DISEASE INFO TABS ========== -->
+                {% if disease_info and not disease_info.is_healthy %}
+                <div class="card border-0 shadow-sm mt-4" id="disease-details">
+                    <div class="card-body p-4">
+                        <h3 class="h5 fw-bold mb-3">
+                            <i class="bi bi-journal-medical me-1" aria-hidden="true"></i>Disease Details &amp; Treatment
+                        </h3>
+
+                        <ul class="nav nav-tabs" id="infoTabs" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" id="symptoms-tab" data-bs-toggle="tab"
+                                        data-bs-target="#symptoms-pane" type="button" role="tab"
+                                        aria-controls="symptoms-pane" aria-selected="true">
+                                    <i class="bi bi-activity d-none d-sm-inline me-1" aria-hidden="true"></i>Symptoms
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="causes-tab" data-bs-toggle="tab"
+                                        data-bs-target="#causes-pane" type="button" role="tab"
+                                        aria-controls="causes-pane" aria-selected="false">
+                                    <i class="bi bi-search d-none d-sm-inline me-1" aria-hidden="true"></i>Causes
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="treatment-tab" data-bs-toggle="tab"
+                                        data-bs-target="#treatment-pane" type="button" role="tab"
+                                        aria-controls="treatment-pane" aria-selected="false">
+                                    <i class="bi bi-capsule d-none d-sm-inline me-1" aria-hidden="true"></i>Treatment
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="prevention-tab" data-bs-toggle="tab"
+                                        data-bs-target="#prevention-pane" type="button" role="tab"
+                                        aria-controls="prevention-pane" aria-selected="false">
+                                    <i class="bi bi-shield-check d-none d-sm-inline me-1" aria-hidden="true"></i>Prevention
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="organic-tab" data-bs-toggle="tab"
+                                        data-bs-target="#organic-pane" type="button" role="tab"
+                                        aria-controls="organic-pane" aria-selected="false">
+                                    <i class="bi bi-flower1 d-none d-sm-inline me-1" aria-hidden="true"></i>Organic
+                                </button>
+                            </li>
+                        </ul>
+
+                        <div class="tab-content pt-3" id="infoTabsContent">
+                            <!-- Symptoms -->
+                            <div class="tab-pane fade show active" id="symptoms-pane" role="tabpanel"
+                                 aria-labelledby="symptoms-tab" tabindex="0">
+                                {% if disease_info.symptoms %}
+                                <ul class="info-list">
+                                    {% for item in disease_info.symptoms %}
+                                    <li>{{ item }}</li>
+                                    {% endfor %}
+                                </ul>
+                                {% else %}
+                                <p class="text-body-secondary">No symptom information available.</p>
+                                {% endif %}
+                            </div>
+
+                            <!-- Causes -->
+                            <div class="tab-pane fade" id="causes-pane" role="tabpanel"
+                                 aria-labelledby="causes-tab" tabindex="0">
+                                {% if disease_info.causes %}
+                                <ul class="info-list">
+                                    {% for item in disease_info.causes %}
+                                    <li>{{ item }}</li>
+                                    {% endfor %}
+                                </ul>
+                                {% else %}
+                                <p class="text-body-secondary">No cause information available.</p>
+                                {% endif %}
+                            </div>
+
+                            <!-- Treatment -->
+                            <div class="tab-pane fade" id="treatment-pane" role="tabpanel"
+                                 aria-labelledby="treatment-tab" tabindex="0">
+                                {% if disease_info.treatment %}
+                                <ul class="info-list">
+                                    {% for item in disease_info.treatment %}
+                                    <li>{{ item }}</li>
+                                    {% endfor %}
+                                </ul>
+                                {% else %}
+                                <p class="text-body-secondary">No treatment information available.</p>
+                                {% endif %}
+                            </div>
+
+                            <!-- Prevention -->
+                            <div class="tab-pane fade" id="prevention-pane" role="tabpanel"
+                                 aria-labelledby="prevention-tab" tabindex="0">
+                                {% if disease_info.prevention %}
+                                <ul class="info-list">
+                                    {% for item in disease_info.prevention %}
+                                    <li>{{ item }}</li>
+                                    {% endfor %}
+                                </ul>
+                                {% else %}
+                                <p class="text-body-secondary">No prevention information available.</p>
+                                {% endif %}
+                            </div>
+
+                            <!-- Organic Options -->
+                            <div class="tab-pane fade" id="organic-pane" role="tabpanel"
+                                 aria-labelledby="organic-tab" tabindex="0">
+                                {% if disease_info.organic_options %}
+                                <ul class="info-list">
+                                    {% for item in disease_info.organic_options %}
+                                    <li>{{ item }}</li>
+                                    {% endfor %}
+                                </ul>
+                                {% else %}
+                                <p class="text-body-secondary">No organic treatment options available.</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- ========== HEALTHY CARE TIPS ========== -->
+                {% if disease_info and disease_info.is_healthy %}
+                <div class="card border-0 shadow-sm mt-4" id="healthy-care-details">
+                    <div class="card-body p-4">
+                        <h3 class="h5 fw-bold mb-3 text-success">
+                            <i class="bi bi-shield-check me-1" aria-hidden="true"></i>Plant Care &amp; Health Maintenance Tips
+                        </h3>
+                        <div class="row g-3">
+                            {% if disease_info.treatment %}
+                            <div class="col-md-4">
+                                <div class="p-3 bg-light rounded h-100">
+                                    <h4 class="h6 fw-bold text-primary mb-2"><i class="bi bi-droplet-half me-1"></i>Care Guidelines</h4>
+                                    <ul class="small mb-0 ps-3">
+                                        {% for tip in disease_info.treatment %}
+                                        <li>{{ tip }}</li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                            </div>
+                            {% endif %}
+                            {% if disease_info.prevention %}
+                            <div class="col-md-4">
+                                <div class="p-3 bg-light rounded h-100">
+                                    <h4 class="h6 fw-bold text-success mb-2"><i class="bi bi-eye me-1"></i>Preventive Monitoring</h4>
+                                    <ul class="small mb-0 ps-3">
+                                        {% for tip in disease_info.prevention %}
+                                        <li>{{ tip }}</li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                            </div>
+                            {% endif %}
+                            {% if disease_info.organic_options %}
+                            <div class="col-md-4">
+                                <div class="p-3 bg-light rounded h-100">
+                                    <h4 class="h6 fw-bold text-success-emphasis mb-2"><i class="bi bi-flower1 me-1"></i>Organic Nutrition</h4>
+                                    <ul class="small mb-0 ps-3">
+                                        {% for tip in disease_info.organic_options %}
+                                        <li>{{ tip }}</li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- ========== ACTION BUTTONS ========== -->
+                <div class="d-flex flex-wrap justify-content-center gap-3 mt-4">
+                    <a href="{{ url_for('index') }}" class="btn btn-primary">
+                        <i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>Scan Another Leaf
+                    </a>
+                    <button type="button" class="btn btn-outline-secondary" id="print-report-btn"
+                            onclick="window.print()">
+                        <i class="bi bi-printer me-1" aria-hidden="true"></i>Print Report
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

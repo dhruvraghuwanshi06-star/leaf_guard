@@ -1,0 +1,351 @@
+/* ======================================================
+   LeafGuard — Custom Styles
+   Green Agriculture Theme
+   ====================================================== */
+
+/* ---------- CSS Custom Properties ---------- */
+:root {
+    --lg-primary: #2d6a4f;
+    --lg-primary-dark: #1b4332;
+    --lg-primary-light: #40916c;
+    --lg-accent: #52b788;
+    --lg-accent-light: #95d5b2;
+    --lg-accent-lighter: #d8f3dc;
+    --lg-bg: #f8faf9;
+    --lg-white: #ffffff;
+    --lg-danger: #e63946;
+    --lg-warning: #f4a261;
+    --lg-radius: 0.75rem;
+    --lg-shadow: 0 2px 12px rgba(45, 106, 79, 0.08);
+    --lg-transition: 0.25s ease;
+}
+
+/* ---------- Global ---------- */
+body {
+    background-color: var(--lg-bg);
+}
+
+::selection {
+    background-color: var(--lg-accent-light);
+    color: var(--lg-primary-dark);
+}
+
+/* Focus outlines for accessibility */
+:focus-visible {
+    outline: 3px solid var(--lg-accent);
+    outline-offset: 2px;
+    border-radius: 3px;
+}
+
+/* ---------- Text Gradient ---------- */
+.text-gradient {
+    background: linear-gradient(135deg, var(--lg-primary) 0%, var(--lg-accent) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* ---------- Navbar ---------- */
+#main-nav {
+    background-color: var(--lg-white);
+    border-bottom: 2px solid var(--lg-accent-lighter);
+}
+
+#main-nav .navbar-brand {
+    color: var(--lg-primary);
+    font-size: 1.35rem;
+}
+
+#main-nav .brand-icon {
+    font-size: 1.5rem;
+}
+
+#main-nav .nav-link {
+    color: var(--lg-primary-light);
+    font-weight: 500;
+    padding: 0.5rem 1rem;
+    border-radius: var(--lg-radius);
+    transition: color var(--lg-transition), background-color var(--lg-transition);
+}
+
+#main-nav .nav-link:hover,
+#main-nav .nav-link:focus {
+    color: var(--lg-primary);
+    background-color: var(--lg-accent-lighter);
+}
+
+#main-nav .nav-link.active {
+    color: var(--lg-primary-dark);
+    background-color: var(--lg-accent-lighter);
+    font-weight: 600;
+}
+
+/* ---------- Demo Banner ---------- */
+.demo-banner {
+    background: linear-gradient(90deg, var(--lg-warning), #e9c46a);
+    color: #1a1a1a;
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+}
+
+/* ---------- Hero Section ---------- */
+.hero-section {
+    background: linear-gradient(170deg, var(--lg-accent-lighter) 0%, var(--lg-bg) 60%);
+}
+
+/* ---------- Upload Card ---------- */
+.upload-card {
+    border-radius: var(--lg-radius);
+    overflow: hidden;
+}
+
+/* ---------- Drop Zone ---------- */
+.drop-zone {
+    border: 2px dashed var(--lg-accent);
+    border-radius: var(--lg-radius);
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color var(--lg-transition), background-color var(--lg-transition),
+                box-shadow var(--lg-transition);
+    background-color: var(--lg-accent-lighter);
+}
+
+.drop-zone:hover,
+.drop-zone:focus {
+    border-color: var(--lg-primary);
+    background-color: rgba(82, 183, 136, 0.15);
+    box-shadow: 0 0 0 4px rgba(82, 183, 136, 0.15);
+}
+
+.drop-zone.drag-over,
+.drop-zone.drop-zone--active {
+    border-color: var(--lg-primary);
+    background-color: rgba(82, 183, 136, 0.2);
+    box-shadow: 0 0 0 6px rgba(82, 183, 136, 0.2);
+    transform: scale(1.01);
+}
+
+/* ---------- Image Preview ---------- */
+.preview-container {
+    text-align: center;
+}
+
+.preview-image {
+    max-height: 260px;
+    max-width: 100%;
+    object-fit: contain;
+    border: 2px solid var(--lg-accent-light);
+    box-shadow: var(--lg-shadow);
+}
+
+/* ---------- Result Page ---------- */
+.result-leaf-image {
+    max-height: 320px;
+    max-width: 100%;
+    object-fit: contain;
+}
+
+.info-list {
+    padding-left: 1.25rem;
+}
+
+.info-list li {
+    margin-bottom: 0.5rem;
+    line-height: 1.6;
+}
+
+/* ---------- Confidence Progress Bar Colors ---------- */
+.progress {
+    border-radius: 50rem;
+    background-color: #e9ecef;
+}
+
+/* ---------- Tips Card ---------- */
+.tips-card {
+    border-left: 4px solid var(--lg-warning) !important;
+    border-radius: var(--lg-radius);
+}
+
+/* ---------- Step Cards (About page) ---------- */
+.step-card {
+    border-radius: var(--lg-radius);
+    transition: transform var(--lg-transition), box-shadow var(--lg-transition);
+}
+
+.step-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 20px rgba(45, 106, 79, 0.12);
+}
+
+.step-icon {
+    width: 64px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background-color: var(--lg-accent-lighter);
+    color: var(--lg-primary);
+}
+
+/* ---------- Tech Cards (About page) ---------- */
+.tech-card {
+    border-radius: var(--lg-radius);
+    transition: transform var(--lg-transition);
+}
+
+.tech-card:hover {
+    transform: translateY(-2px);
+}
+
+/* ---------- Buttons ---------- */
+.btn-primary {
+    --bs-btn-bg: var(--lg-primary);
+    --bs-btn-border-color: var(--lg-primary);
+    --bs-btn-hover-bg: var(--lg-primary-dark);
+    --bs-btn-hover-border-color: var(--lg-primary-dark);
+    --bs-btn-active-bg: var(--lg-primary-dark);
+    --bs-btn-active-border-color: var(--lg-primary-dark);
+    --bs-btn-disabled-bg: var(--lg-accent-light);
+    --bs-btn-disabled-border-color: var(--lg-accent-light);
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--lg-primary);
+    --bs-btn-border-color: var(--lg-primary);
+    --bs-btn-hover-bg: var(--lg-primary);
+    --bs-btn-hover-border-color: var(--lg-primary);
+    --bs-btn-active-bg: var(--lg-primary-dark);
+    --bs-btn-active-border-color: var(--lg-primary-dark);
+}
+
+/* ---------- Tabs (Result page) ---------- */
+.nav-tabs .nav-link {
+    color: var(--lg-primary-light);
+    font-weight: 500;
+    font-size: 0.9rem;
+    border: none;
+    border-bottom: 2px solid transparent;
+    transition: color var(--lg-transition), border-color var(--lg-transition);
+}
+
+.nav-tabs .nav-link:hover {
+    color: var(--lg-primary);
+    border-color: var(--lg-accent-light);
+}
+
+.nav-tabs .nav-link.active {
+    color: var(--lg-primary-dark);
+    border-color: var(--lg-primary);
+    background: transparent;
+}
+
+/* ---------- Badges ---------- */
+.bg-primary-subtle {
+    background-color: var(--lg-accent-lighter) !important;
+}
+
+.text-primary {
+    color: var(--lg-primary) !important;
+}
+
+/* ---------- Footer ---------- */
+.site-footer {
+    background-color: var(--lg-white);
+    border-top: 1px solid var(--lg-accent-lighter);
+}
+
+/* ---------- Loading Spinner ---------- */
+.spinner-border {
+    vertical-align: -0.15em;
+}
+
+/* ---------- Cards ---------- */
+.card {
+    border-radius: var(--lg-radius);
+}
+
+/* ---------- 404 Page ---------- */
+.error-section {
+    min-height: 60vh;
+    display: flex;
+    align-items: center;
+}
+
+/* ======================================================
+   RESPONSIVE
+   ====================================================== */
+
+@media (max-width: 575.98px) {
+    .drop-zone {
+        padding: 1.5rem 1rem;
+    }
+
+    .hero-section h1 {
+        font-size: 1.75rem;
+    }
+
+    .nav-tabs .nav-link {
+        font-size: 0.8rem;
+        padding: 0.4rem 0.5rem;
+    }
+}
+
+/* ======================================================
+   PRINT STYLES
+   ====================================================== */
+
+@media print {
+    /* Hide non-essential elements */
+    #main-nav,
+    .demo-banner,
+    .site-footer,
+    #print-report-btn,
+    #clear-history-btn,
+    .btn {
+        display: none !important;
+    }
+
+    /* Show all tab panes */
+    .tab-pane {
+        display: block !important;
+        opacity: 1 !important;
+    }
+
+    .tab-pane::before {
+        content: attr(aria-labelledby);
+        display: block;
+        font-weight: 700;
+        font-size: 1rem;
+        margin-top: 1rem;
+        margin-bottom: 0.5rem;
+        border-bottom: 1px solid #ccc;
+        padding-bottom: 0.25rem;
+    }
+
+    /* Hide tab navigation since all panes are visible */
+    .nav-tabs {
+        display: none !important;
+    }
+
+    /* Remove shadows and backgrounds */
+    .card {
+        box-shadow: none !important;
+        border: 1px solid #ddd !important;
+    }
+
+    body {
+        background: #fff !important;
+    }
+
+    .result-section {
+        padding: 0 !important;
+    }
+
+    /* Keep the Scan Another link hidden */
+    a[href="/"] {
+        display: none !important;
+    }
+}
